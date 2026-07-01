@@ -1,0 +1,70 @@
+{
+  "entities": {
+    "CalendarEvent": {
+      "title": "CalendarEvent",
+      "description": "Represents a public calendar event created by community contributor",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "The title or name of the event"
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Gacha", "Campaign", "Story/Event", "Update", "Live/Stream", "Lainnya"],
+          "description": "Category of the event"
+        },
+        "startDate": {
+          "type": "string",
+          "format": "date",
+          "description": "Start date in YYYY-MM-DD format"
+        },
+        "endDate": {
+          "type": "string",
+          "format": "date",
+          "description": "End date in YYYY-MM-DD format"
+        },
+        "time": {
+          "type": "string",
+          "description": "Optional specific time or duration"
+        },
+        "description": {
+          "type": "string",
+          "description": "Optional description/details about the event"
+        },
+        "contributor": {
+          "type": "string",
+          "description": "The name of the contributor who submitted this"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "ISO timestamp when the event was created"
+        }
+      },
+      "required": ["title", "category", "startDate", "endDate"]
+    },
+    "ActivityLog": {
+      "title": "ActivityLog",
+      "description": "Logs when an event is added, edited or deleted",
+      "type": "object",
+      "properties": {
+        "contributor": { "type": "string" },
+        "action": { "type": "string", "enum": ["create", "edit", "delete"] },
+        "eventTitle": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["contributor", "action", "eventTitle", "timestamp"]
+    }
+  },
+  "firestore": {
+    "events/{eventId}": {
+      "schema": "CalendarEvent",
+      "description": "Public community events"
+    },
+    "logs/{logId}": {
+      "schema": "ActivityLog",
+      "description": "Realtime updates logging list"
+    }
+  }
+}

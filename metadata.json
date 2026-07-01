@@ -1,0 +1,6 @@
+{
+  "name": "Kalender Event Publik",
+  "description": "Kalender interaktif dan kolaboratif untuk jadwal event publik, di mana semua orang bisa berkontribusi memasukkan event secara real-time.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
