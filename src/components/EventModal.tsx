@@ -107,7 +107,7 @@ export default function EventModal({
         endDate: endDate || startDate,
         time: combinedTime,
         description: description.trim() || undefined,
-        contributor: contributor.trim() || "Anonim",
+        contributor: contributor.trim() || "User",
         createdAt: selectedEvent?.createdAt || new Date().toISOString()
       };
 
@@ -263,7 +263,7 @@ export default function EventModal({
                       <div>
                         <p className="text-xs text-slate-400 dark:text-slate-500 font-medium">Pengirim (Kontributor)</p>
                         <p className="text-sm font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
-                          <span>{selectedEvent.contributor || "Anonim"}</span>
+                          <span>{selectedEvent.contributor || "User"}</span>
                           <span className="text-[10px] bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 px-1.5 py-0.5 rounded font-normal">
                             Publik
                           </span>
