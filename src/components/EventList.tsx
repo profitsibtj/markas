@@ -83,13 +83,13 @@ export default function EventList({
       </div>
 
       {/* Upcoming Events List Card */}
-      <div className="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-100 dark:border-slate-800 shadow-sm space-y-3 flex flex-col flex-1 min-h-[300px] lg:min-h-0 transition-colors">
+      <div className="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-100 dark:border-slate-800 shadow-sm space-y-3 flex flex-col h-[420px] transition-colors">
         <h3 className="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider flex items-center gap-1.5 transition-colors">
           <Calendar className="w-3.5 h-3.5" />
           Hari Ini & Mendatang
         </h3>
 
-        <div className="space-y-2.5 overflow-y-auto flex-1 pr-1 scrollbar-thin max-h-[500px] lg:max-h-none">
+        <div className="space-y-2.5 overflow-y-auto flex-1 pr-1 scrollbar-thin">
           {upcomingEvents.length > 0 ? (
             upcomingEvents.map((evt) => {
               const style = CATEGORY_STYLES[evt.category];
@@ -119,7 +119,7 @@ export default function EventList({
                     </span>
                     <span className="flex items-center gap-1 bg-white/40 dark:bg-slate-900/40 px-1.5 py-0.5 rounded shrink-0">
                       <User className="w-2.5 h-2.5" />
-                      {evt.contributor || "Anonim"}
+                      {evt.contributor || "User"}
                     </span>
                   </div>
                 </div>
