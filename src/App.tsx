@@ -73,7 +73,7 @@ export default function App() {
             endDate: data.endDate || data.startDate || "",
             time: data.time || "",
             description: data.description || "",
-            contributor: data.contributor || "Anonim",
+            contributor: data.contributor || "User",
             createdAt: data.createdAt || ""
           });
         });
@@ -107,7 +107,7 @@ export default function App() {
           const data = docSnap.data();
           fetchedLogs.push({
             id: docSnap.id,
-            contributor: data.contributor || "Anonim",
+            contributor: data.contributor || "User",
             action: data.action as any || "create",
             eventTitle: data.eventTitle || "Event",
             timestamp: data.timestamp || new Date().toISOString()
@@ -126,79 +126,31 @@ export default function App() {
     return () => unsubscribe();
   }, []);
 
-  // Seeding default events if the online database is completely empty
+  // One-time automatic cleanup script to clear all events and logs as requested by the user
   useEffect(() => {
-    if (!loading && isConnected && events.length === 0) {
-      const todayISO = new Date().toISOString().split("T")[0];
-      
-      const getFutureDate = (daysAhead: number) => {
-        const d = new Date();
-        d.setDate(d.getDate() + daysAhead);
-        return d.toISOString().split("T")[0];
-      };
-
-      const defaultEvents: Omit<CalendarEvent, "id">[] = [
-        {
-          title: "Double Gold & XP Campaign",
-          category: "Campaign",
-          startDate: todayISO,
-          endDate: getFutureDate(5),
-          time: "Seharian",
-          description: "Dapatkan bonus Double Gold dan Double EXP untuk semua misi harian dan petualangan utama!",
-          contributor: "Project Manager",
-          createdAt: new Date().toISOString()
-        },
-        {
-          title: "Special Gacha Banner: Princess Pride",
-          category: "Gacha",
-          startDate: todayISO,
-          endDate: getFutureDate(10),
-          time: "12:00 WIB",
-          description: "Karakter Bintang 3 Eksklusif baru kini hadir dengan peningkatan peluang! Sediakan kristalmu sekarang.",
-          contributor: "Project Manager",
-          createdAt: new Date().toISOString()
-        },
-        {
-          title: "Main Story Event: Summer Oasis Voyage",
-          category: "Story/Event",
-          startDate: getFutureDate(2),
-          endDate: getFutureDate(14),
-          time: "15:00 WIB",
-          description: "Jelajahi gurun pasir musim panas dan selesaikan tantangan untuk mendapatkan kostum spesial terbatas!",
-          contributor: "Project Manager",
-          createdAt: new Date().toISOString()
-        },
-        {
-          title: "Server Maintenance & Patch v2.0",
-          category: "Update",
-          startDate: getFutureDate(1),
-          endDate: getFutureDate(1),
-          time: "08:00 - 13:00 WIB",
-          description: "Pembaruan sistem besar-besaran untuk mengoptimalkan performa server dan rilis fitur guild terbaru. Harap logout sebelum jadwal maintenance.",
-          contributor: "System Admin",
-          createdAt: new Date().toISOString()
-        },
-        {
-          title: "Official Livestream: Half Anniversary Celebration",
-          category: "Live/Stream",
-          startDate: getFutureDate(3),
-          endDate: getFutureDate(3),
-          time: "19:00 WIB",
-          description: "Saksikan siaran langsung perayaan setengah tahun rilis! Ada kode redeem gratis senilai 1000 kristal.",
-          contributor: "Project Manager",
-          createdAt: new Date().toISOString()
-        }
-      ];
-
-      defaultEvents.forEach(async (evt) => {
+    const runCleanup = async () => {
+      if (!loading && isConnected && !localStorage.getItem("cleaned_up_v4")) {
         try {
-          await addDoc(collection(db, "events"), evt);
-        } catch (err) {
-          handleFirestoreError(err, OperationType.WRITE, "events");
+          console.log("Menjalankan pembersihan database satu-kali...");
+          // Delete all current events
+          for (const ev of events) {
+            const eventDocRef = doc(db, "events", ev.id);
+            await deleteDoc(eventDocRef);
+          }
+          // Delete all current logs
+          for (const log of logs) {
+            const logDocRef = doc(db, "logs", log.id);
+            await deleteDoc(logDocRef);
+          }
+          localStorage.setItem("cleaned_up_v4", "true");
+          console.log("Database berhasil dibersihkan!");
+        } catch (e) {
+          console.error("Gagal membersihkan database:", e);
         }
-      });
-    }
-  }, [events, loading, isConnected]);
+      }
+    };
+    runCleanup();
+  }, [loading, isConnected, events, logs]);
 
   // Month Navigation
   const handlePrevMonth = () => {
@@ -257,7 +209,7 @@ export default function App() {
 
       // Log activity
       await addDoc(collection(db, "logs"), {
-        contributor: eventData.contributor || "Anonim",
+        contributor: eventData.contributor || "User",
         action: "create",
         eventTitle: eventData.title,
         timestamp: new Date().toISOString()
@@ -276,7 +228,7 @@ export default function App() {
 
       // Log activity
       await addDoc(collection(db, "logs"), {
-        contributor: eventData.contributor || "Anonim",
+        contributor: eventData.contributor || "User",
         action: "edit",
         eventTitle: eventData.title,
         timestamp: new Date().toISOString()
@@ -292,7 +244,7 @@ export default function App() {
     try {
       const originalEvent = events.find((e) => e.id === id);
       const title = originalEvent?.title || "Event Tanpa Nama";
-      const contributor = originalEvent?.contributor || "Anonim";
+      const contributor = originalEvent?.contributor || "User";
 
       const eventDocRef = doc(db, "events", id);
       await deleteDoc(eventDocRef);
